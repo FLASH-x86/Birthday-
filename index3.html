@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Doua 🎂</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        height: 100vh;
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+        background: linear-gradient(135deg, #ff512f, #dd2476, #24c6dc, #514a9d);
+        background-size: 400% 400%;
+        animation: bg 10s infinite ease-in-out;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    @keyframes bg {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    h1 {
+        font-size: 4em;
+        text-shadow: 0 0 15px gold;
+        z-index: 2;
+    }
+
+    p {
+        font-size: 1.5em;
+        z-index: 2;
+    }
+
+    /* BALLOONS */
+    .balloon {
+        position: absolute;
+        bottom: -120px;
+        width: 60px;
+        height: 80px;
+        border-radius: 50%;
+        animation: float 9s linear infinite;
+        z-index: 1;
+    }
+
+    .balloon::after {
+        content: "";
+        position: absolute;
+        width: 2px;
+        height: 60px;
+        background: white;
+        left: 50%;
+        top: 80px;
+    }
+
+    @keyframes float {
+        from { transform: translateY(0); }
+        to { transform: translateY(-120vh); }
+    }
+
+    .red { background: #ff4d4d; left: 10%; animation-delay: 0s; }
+    .blue { background: #4da6ff; left: 30%; animation-delay: 2s; }
+    .green { background: #4dff88; left: 50%; animation-delay: 4s; }
+    .yellow { background: #ffe44d; left: 70%; animation-delay: 1s; }
+    .purple { background: #b84dff; left: 90%; animation-delay: 3s; }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div>
+    <h1>🎂 Happy Birthday Doua 🎉</h1>
+    <p>May your life shine like fireworks 🎆💖</p>
+</div>
+
+<!-- Balloons -->
+<div class="balloon red"></div>
+<div class="balloon blue"></div>
+<div class="balloon green"></div>
+<div class="balloon yellow"></div>
+<div class="balloon purple"></div>
+
+<script>
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let fireworks = [];
+
+function rand(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function Firework() {
+    this.x = rand(100, canvas.width - 100);
+    this.y = rand(50, canvas.height / 2);
+    this.particles = [];
+
+    for (let i = 0; i < 50; i++) {
+        this.particles.push({
+            x: this.x,
+            y: this.y,
+            angle: rand(0, Math.PI * 2),
+            speed: rand(1, 5),
+            life: 80,
+            color: `hsl(${rand(0,360)},100%,60%)`
+        });
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    fireworks.forEach((fw, i) => {
+        fw.particles.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+
+            p.x += Math.cos(p.angle) * p.speed;
+            p.y += Math.sin(p.angle) * p.speed;
+            p.life--;
+        });
+
+        fw.particles = fw.particles.filter(p => p.life > 0);
+        if (fw.particles.length === 0) fireworks.splice(i, 1);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+setInterval(() => fireworks.push(new Firework()), 900);
+animate();
+</script>
+
+</body>
+</html>
